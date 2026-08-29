@@ -1,32 +1,40 @@
 import numpy as np
+import pytest
 from PIL import Image
 
-from pattern_painter.cli import build_outputs, main
+from pattern_painter import Pattern, photo_to_pattern
+from pattern_painter.cli import main
+from pattern_painter.pipeline import CANVAS_HEIGHT_CM, CANVAS_WIDTH_CM
 
 
-def _synthetic_photo(h: int = 240, w: int = 200) -> np.ndarray:
-    """A BGR image with a few flat color blocks."""
-    img = np.zeros((h, w, 3), dtype=np.uint8)
-    img[: h // 2, : w // 2] = (200, 50, 50)
-    img[: h // 2, w // 2 :] = (50, 200, 50)
-    img[h // 2 :, : w // 2] = (50, 50, 200)
-    img[h // 2 :, w // 2 :] = (220, 220, 220)
+def _synthetic_photo(height: int = 300, width: int = 300) -> np.ndarray:
+    img = np.zeros((height, width, 3), dtype=np.uint8)
+    img[: height // 2, : width // 2] = (200, 60, 60)
+    img[: height // 2, width // 2 :] = (60, 200, 60)
+    img[height // 2 :, : width // 2] = (60, 60, 200)
+    img[height // 2 :, width // 2 :] = (210, 210, 210)
     return img
 
 
-def test_build_outputs_returns_two_images():
-    sheet, preview = build_outputs(_synthetic_photo(), n_colors=4, dpi=20)
-    assert isinstance(sheet, Image.Image)
-    assert isinstance(preview, Image.Image)
-    assert sheet.height > preview.height  # sheet has the color index appended
+def test_photo_to_pattern_produces_a_sheet_and_a_preview():
+    pattern = photo_to_pattern(_synthetic_photo(), colors=4, dpi=20)
+
+    assert isinstance(pattern, Pattern)
+    assert pattern.colors >= 1
+    # the preview has the canvas aspect ratio; the sheet is the same width but
+    # taller, because the color index is appended below it
+    assert pattern.preview.width / pattern.preview.height == pytest.approx(
+        CANVAS_WIDTH_CM / CANVAS_HEIGHT_CM, rel=0.02
+    )
+    assert pattern.sheet.width == pattern.preview.width
+    assert pattern.sheet.height > pattern.preview.height
 
 
-def test_main_writes_files(tmp_path):
-    src = tmp_path / "photo.png"
-    Image.fromarray(_synthetic_photo()[:, :, ::-1]).save(src)
-    out = tmp_path / "result"
+def test_main_writes_both_pngs(tmp_path):
+    photo = tmp_path / "photo.png"
+    Image.fromarray(_synthetic_photo()[:, :, ::-1]).save(photo)  # store as RGB
 
-    main([str(src), "-o", str(out), "-n", "4", "--dpi", "20"])
+    main([str(photo), "-o", str(tmp_path / "out"), "-n", "4", "--dpi", "20"])
 
-    assert (tmp_path / "result_pattern.png").is_file()
-    assert (tmp_path / "result_preview.png").is_file()
+    assert (tmp_path / "out_pattern.png").is_file()
+    assert (tmp_path / "out_preview.png").is_file()
