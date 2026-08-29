@@ -1,1 +1,72 @@
 # pattern-painter
+
+Turn a photo into a printable **paint-by-numbers** pattern.
+
+Given an input photo, `pattern-painter` produces two images sized for a
+40 × 50 cm canvas:
+
+| File | Contents |
+| --- | --- |
+| `<name>_pattern.png` | Numbered zones with thin outlines, plus a color index (swatch, number, RGB, CMYK, nearest paint name) |
+| `<name>_preview.png` | Flat-color preview to use as a painting reference |
+
+## How it works
+
+1. **Crop & resize** – center-crop to the 40 × 50 cm aspect ratio, resize to the
+   requested print DPI, then a bilateral filter denoises while keeping edges.
+2. **Color quantization** – k-means clustering in CIELAB space reduces the image
+   to `--colors` clusters; clusters closer than `--merge-delta-e` (ΔE in Lab) are
+   merged so gradients collapse into clean bands.
+3. **Region cleanup** *(optional)* – `--min-region-ratio` absorbs tiny specks
+   into their surrounding zone.
+4. **Render** – 1px zone outlines, a number centered in every region large enough
+   to hold one, and a color index mapping each number to RGB / CMYK / a common
+   acrylic-or-oil paint name.
+
+## Install
+
+Requires Python ≥ 3.13 and [uv](https://docs.astral.sh/uv/).
+
+```bash
+uv sync
+```
+
+## Usage
+
+```bash
+# via the installed console script
+uv run pattern-painter photo.jpg -o my_painting
+
+# or as a module
+uv run python -m pattern_painter photo.jpg -o my_painting
+```
+
+This writes `my_painting_pattern.png` and `my_painting_preview.png`.
+
+### Options
+
+| Flag | Default | Description |
+| --- | --- | --- |
+| `input` | – | Source photo (any format OpenCV can read) |
+| `-o, --output` | `output` | Output basename |
+| `-n, --colors` | `20` | Number of colors before merging |
+| `--dpi` | `150` | Print resolution for the 40 × 50 cm canvas |
+| `--merge-delta-e` | `8.0` | Merge clusters closer than this ΔE (Lab) |
+| `--min-region-ratio` | `0.0` | Absorb regions below this fraction of the image (`0` keeps all) |
+
+## Development
+
+```bash
+uv sync                 # install runtime + dev dependencies
+uv run pytest           # run the test suite
+uv run ruff check .     # lint
+uv run ruff format .    # format
+uv run mypy             # type-check
+uv run pre-commit install   # enable git hooks (optional)
+```
+
+See [AGENTS.md](AGENTS.md) for repository conventions.
+
+## License
+
+[AGPL-3.0-or-later](LICENSE) © Nicolas Pellegrin
