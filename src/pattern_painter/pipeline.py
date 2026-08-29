@@ -7,7 +7,7 @@ import numpy as np
 from PIL import Image
 
 from pattern_painter.quantize import DEFAULT_COLORS, MERGE_DELTA_E, quantize
-from pattern_painter.render import render_pattern_sheet, render_preview
+from pattern_painter.render import render_color_table, render_outline, render_preview
 
 CANVAS_WIDTH_CM = 40.0
 CANVAS_HEIGHT_CM = 50.0
@@ -17,8 +17,9 @@ _CM_PER_INCH = 2.54
 
 @dataclass
 class Pattern:
-    sheet: Image.Image  # numbered outlines + color index, ready to print
     preview: Image.Image  # flat-color painting reference
+    outline: Image.Image  # numbered regions to paint (same size as the preview)
+    color_table: Image.Image  # legend: number -> swatch, paint name, RGB, CMYK
     colors: int  # how many paints the pattern ended up using
 
 
@@ -38,8 +39,9 @@ def photo_to_pattern(
         min_region_ratio=min_region_ratio,
     )
     return Pattern(
-        sheet=render_pattern_sheet(quant),
         preview=render_preview(quant),
+        outline=render_outline(quant),
+        color_table=render_color_table(quant),
         colors=len(quant.palette),
     )
 

@@ -13,12 +13,12 @@ from pattern_painter.quantize import DEFAULT_COLORS, MERGE_DELTA_E
 def main(argv: Sequence[str] | None = None) -> None:
     args = _parse_args(argv)
 
-    image = cv2.imread(str(args.input))
-    if image is None:
+    photo = cv2.imread(str(args.input))
+    if photo is None:
         raise SystemExit(f"Cannot read {args.input}")
 
     pattern = photo_to_pattern(
-        image,
+        photo,
         colors=args.colors,
         dpi=args.dpi,
         merge_delta_e=args.merge_delta_e,
@@ -26,11 +26,15 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     print(f"{pattern.colors} colors in the final pattern.")
 
-    sheet_path = args.output.with_name(f"{args.output.name}_pattern.png")
-    preview_path = args.output.with_name(f"{args.output.name}_preview.png")
-    pattern.sheet.save(sheet_path, dpi=(args.dpi, args.dpi))
-    pattern.preview.save(preview_path, dpi=(args.dpi, args.dpi))
-    print(f"Saved {sheet_path} and {preview_path}")
+    images = {
+        "preview": pattern.preview,
+        "pattern": pattern.outline,
+        "colors": pattern.color_table,
+    }
+    for suffix, image in images.items():
+        path = args.output.with_name(f"{args.output.name}_{suffix}.png")
+        image.save(path, dpi=(args.dpi, args.dpi))
+        print(f"Saved {path}")
 
 
 def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
