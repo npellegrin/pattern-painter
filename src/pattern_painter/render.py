@@ -15,7 +15,7 @@ _SWATCH_PX = 70
 _TABLE_MAX_COLUMNS = 4
 _CELL_PADDING = 16
 _LINE_HEIGHT = 27
-_FADE_TINT = 0.15  # fraction of the real color kept in the faded painting aid
+_FADE_TINT = 0.30  # fraction of the real color kept in the faded painting aid
 
 
 def render_preview(quant: QuantizedImage) -> Image.Image:
