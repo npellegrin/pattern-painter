@@ -19,6 +19,17 @@ def test_labels_and_palette_stay_consistent():
     assert set(np.unique(result.labels)) == set(range(len(result.palette)))
 
 
+def test_large_images_are_subsampled_for_the_kmeans_fit():
+    # Above _KMEANS_FIT_PIXELS (200k): the fit runs on a sample, every pixel is
+    # still assigned, and the result stays coherent.
+    img = np.zeros((500, 500, 3), dtype=np.uint8)
+    img[:, :250] = (200, 40, 40)
+    img[:, 250:] = (40, 40, 200)
+    result = quantize(img, colors=2)
+    assert result.labels.shape == (500, 500)
+    assert set(np.unique(result.labels)) == set(range(len(result.palette)))
+
+
 def test_merging_collapses_near_identical_colors():
     img = np.full((40, 40, 3), 120, dtype=np.uint8)
     img[:, 20:] = 126  # two barely different greys

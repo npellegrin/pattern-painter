@@ -63,7 +63,11 @@ that way:
   `rgb_to_cmyk`, `describe`) rather than private helpers.
 - Add or update a test with any behaviour change; run `uv run pytest` before
   finishing.
+- `pytest` runs under `pytest-cov` and fails below 95 % coverage; keep new code
+  covered rather than lowering the threshold.
 
 ## Definition of done
 
-`uv run ruff check .`, `uv run mypy`, and `uv run pytest` all pass.
+`uv run ruff check .`, `uv run ruff format --check .`, `uv run mypy`, and
+`uv run pytest` all pass. These are exactly what CI runs
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).

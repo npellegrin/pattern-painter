@@ -1,4 +1,5 @@
 import numpy as np
+from PIL import ImageFont
 
 from pattern_painter.quantize import QuantizedImage
 from pattern_painter.render import render_color_table, render_faded_outline, render_outline
@@ -20,6 +21,22 @@ def test_outline_matches_the_label_grid():
     quant = _quantized(5)
     outline = render_outline(quant)
     assert outline.size == (quant.labels.shape[1], quant.labels.shape[0])
+
+
+def test_rendering_survives_a_missing_truetype_font(monkeypatch):
+    real_truetype = ImageFont.truetype
+
+    def truetype(font=None, size=10, *args, **kwargs):
+        if isinstance(font, str):  # a system font lookup by name -- pretend it is absent
+            raise OSError("font not installed")
+        return real_truetype(font, size, *args, **kwargs)  # Pillow's bundled fallback
+
+    monkeypatch.setattr(ImageFont, "truetype", truetype)
+
+    table = render_color_table(_quantized(3))
+    outline = render_outline(_quantized(3))
+    assert min(table.size) > 0
+    assert min(outline.size) > 0
 
 
 def test_faded_outline_tints_the_background():

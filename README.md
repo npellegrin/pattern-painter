@@ -62,12 +62,15 @@ This writes `my_painting_colors.png`, `my_painting_pattern.png`,
 
 ```bash
 uv sync                 # install runtime + dev dependencies
-uv run pytest           # run the test suite
+uv run pytest           # run the test suite (with coverage, min 95%)
 uv run ruff check .     # lint
 uv run ruff format .    # format
 uv run mypy             # type-check
 uv run pre-commit install   # enable git hooks (optional)
 ```
+
+The same checks run in GitHub Actions on every push and pull request
+([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 See [AGENTS.md](AGENTS.md) for repository conventions.
 

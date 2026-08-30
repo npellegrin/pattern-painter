@@ -1,3 +1,6 @@
+import runpy
+import sys
+
 import numpy as np
 import pytest
 from PIL import Image
@@ -31,6 +34,14 @@ def test_photo_to_pattern_produces_the_four_images():
     assert min(pattern.color_table.size) > 0
 
 
+def test_a_tall_photo_is_cropped_to_the_canvas_shape():
+    pattern = photo_to_pattern(_synthetic_photo(height=600, width=200), colors=4, dpi=20)
+
+    assert pattern.preview.width / pattern.preview.height == pytest.approx(
+        CANVAS_WIDTH_CM / CANVAS_HEIGHT_CM, rel=0.02
+    )
+
+
 def test_main_writes_the_four_pngs(tmp_path):
     photo = tmp_path / "photo.png"
     Image.fromarray(_synthetic_photo()[:, :, ::-1]).save(photo)  # store as RGB
@@ -41,3 +52,15 @@ def test_main_writes_the_four_pngs(tmp_path):
     assert (tmp_path / "out_pattern.png").is_file()
     assert (tmp_path / "out_pattern_fade.png").is_file()
     assert (tmp_path / "out_colors.png").is_file()
+
+
+def test_python_m_pattern_painter_runs(tmp_path, monkeypatch):
+    photo = tmp_path / "photo.png"
+    Image.fromarray(_synthetic_photo()[:, :, ::-1]).save(photo)
+    monkeypatch.setattr(
+        sys, "argv", ["pattern_painter", str(photo), "-o", str(tmp_path / "m"), "--dpi", "20"]
+    )
+
+    runpy.run_module("pattern_painter", run_name="__main__")
+
+    assert (tmp_path / "m_colors.png").is_file()

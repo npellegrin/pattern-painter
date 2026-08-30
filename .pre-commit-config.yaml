@@ -15,10 +15,13 @@ repos:
         args: [--fix]
       - id: ruff-format
 
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.11.2
+  # Run mypy through uv so it sees the project's exact dependency versions --
+  # the mirrored hook installs its own and drifts from CI.
+  - repo: local
     hooks:
       - id: mypy
-        additional_dependencies: [numpy, types-Pillow]
+        name: mypy
+        entry: uv run mypy
+        language: system
         pass_filenames: false
-        args: [src, tests]
+        always_run: true
