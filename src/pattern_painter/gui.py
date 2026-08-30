@@ -166,6 +166,7 @@ class PatternPainterApp:
             messagebox.showerror("Image illisible", str(exc))
             return
         self._status.config(text=f"Chargé : {path.name}")
+        self._save_button.config(state="normal")
         self._schedule_preview()
 
     def _on_change(self) -> None:
