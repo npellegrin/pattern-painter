@@ -4,8 +4,9 @@ Guidance for AI coding agents (and humans) working in this repository.
 
 ## Project
 
-`pattern-painter` is a single-command CLI that converts a photo into a
-paint-by-numbers pattern. The code is split by responsibility:
+`pattern-painter` converts a photo into a paint-by-numbers pattern, either from
+the command line (`pattern-painter`) or in a small Tkinter window
+(`pattern-painter-gui`). The code is split by responsibility:
 
 | Module | Responsibility |
 | --- | --- |
@@ -13,7 +14,10 @@ paint-by-numbers pattern. The code is split by responsibility:
 | [`quantize.py`](src/pattern_painter/quantize.py) | Photo → `QuantizedImage` (label map + BGR palette) |
 | [`render.py`](src/pattern_painter/render.py) | `QuantizedImage` → the four output images (preview, outline, faded outline, color table) |
 | [`pipeline.py`](src/pattern_painter/pipeline.py) | `photo_to_pattern()`: crop → quantize → render, returns a `Pattern` |
+| [`output.py`](src/pattern_painter/output.py) | `save_pattern()`: a `Pattern` → the four `<base>_<suffix>.png` files |
 | [`cli.py`](src/pattern_painter/cli.py) | Argument parsing and file I/O only |
+| [`gui_controller.py`](src/pattern_painter/gui_controller.py) | GUI-agnostic state: hold a photo, render previews at a reduced DPI, save. No Tk import — this is the tested part of the GUI |
+| [`gui.py`](src/pattern_painter/gui.py) | Tkinter widgets, the event loop and the render thread. No image logic of its own |
 
 ## Environment & tooling
 
@@ -29,6 +33,7 @@ paint-by-numbers pattern. The code is split by responsibility:
 | --- | --- |
 | Install everything | `uv sync` |
 | Run the CLI | `uv run pattern-painter <photo> -o <base>` |
+| Run the GUI | `uv run pattern-painter-gui` |
 | Run tests | `uv run pytest` |
 | Lint | `uv run ruff check .` |
 | Format | `uv run ruff format .` |
@@ -52,7 +57,11 @@ that way:
 - Colour conventions are explicit: OpenCV arrays are **BGR**, Pillow images and
   the paint tables are **RGB**. Convert at the boundary.
 - Keep computation and I/O apart: `photo_to_pattern()` takes and returns
-  in-memory objects; only `cli.main()` reads or writes files.
+  in-memory objects. File I/O lives in `output.py` (writing the sheets) and in
+  the two front-ends (`cli.py`, `gui_controller.load_photo`) — nowhere else.
+- The GUI is a thin shell over the same pipeline. Keep image logic in
+  `gui_controller.py` (no Tk) and leave `gui.py` to widgets, threading and the
+  event loop. Never reach into the pipeline from `gui.py` directly.
 
 ## Testing
 
@@ -65,6 +74,9 @@ that way:
   finishing.
 - `pytest` runs under `pytest-cov` and fails below 95 % coverage; keep new code
   covered rather than lowering the threshold.
+- `gui.py` is the one exception: it is in `coverage`'s `omit` list because it is
+  pure Tk wiring. Anything worth a test belongs in `gui_controller.py`, which
+  stays fully covered (`tests/test_gui_controller.py`).
 
 ## Definition of done
 

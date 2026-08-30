@@ -47,6 +47,17 @@ uv run python -m pattern_painter photo.jpg -o my_painting
 This writes `my_painting_colors.png`, `my_painting_pattern.png`,
 `my_painting_preview.png` and `my_painting_pattern_fade.png`.
 
+### GUI
+
+```bash
+uv run pattern-painter-gui
+```
+
+Opens a window where you drop or open an image, adjust the colors, DPI,
+merge ΔE and minimum region size, and watch the preview and pattern redraw
+before saving all four images. A **preview quality** selector trades preview
+sharpness for speed; the export always uses the DPI you set.
+
 ### Options
 
 | Flag | Default | Description |

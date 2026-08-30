@@ -6,6 +6,7 @@ from pathlib import Path
 
 import cv2
 
+from pattern_painter.output import save_pattern
 from pattern_painter.pipeline import DEFAULT_DPI, photo_to_pattern
 from pattern_painter.quantize import DEFAULT_COLORS, MERGE_DELTA_E
 
@@ -26,15 +27,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     print(f"{pattern.colors} colors in the final pattern.")
 
-    images = {
-        "colors": pattern.color_table,
-        "pattern": pattern.outline,
-        "preview": pattern.preview,
-        "pattern_fade": pattern.faded_outline,
-    }
-    for suffix, image in images.items():
-        path = args.output.with_name(f"{args.output.name}_{suffix}.png")
-        image.save(path, dpi=(args.dpi, args.dpi))
+    for path in save_pattern(pattern, args.output, dpi=args.dpi):
         print(f"Saved {path}")
 
 

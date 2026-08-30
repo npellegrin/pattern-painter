@@ -17,10 +17,12 @@ dependencies = [
     "numpy>=2.5.2",
     "opencv-python>=5.0.0.93",
     "pillow>=12.3.0",
+    "tkinterdnd2>=0.6.2",
 ]
 
 [project.scripts]
 pattern-painter = "pattern_painter.cli:main"
+pattern-painter-gui = "pattern_painter.gui:main"
 
 [dependency-groups]
 dev = [
@@ -55,6 +57,9 @@ addopts = "--cov=pattern_painter --cov-report=term-missing --cov-fail-under=95"
 [tool.coverage.run]
 branch = true
 source = ["pattern_painter"]
+# gui.py is Tk widgets and threading -- exercised by hand, not the suite.
+# Its testable logic lives in gui_controller.py, which stays covered.
+omit = ["*/gui.py"]
 
 [tool.coverage.report]
 exclude_also = [
