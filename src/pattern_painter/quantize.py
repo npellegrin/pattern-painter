@@ -40,6 +40,7 @@ def _cluster_colors(image_bgr: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarr
     """
     lab_pixels = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2LAB).reshape(-1, 3).astype(np.float32)
     stop = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 100, 0.2)
+    cv2.setRNGSeed(0)  # k-means seeds its centers from OpenCV's otherwise-unseeded global RNG
     _, _, centers_lab = cv2.kmeans(  # type: ignore[call-overload]
         _fit_sample(lab_pixels), k, None, stop, 10, cv2.KMEANS_PP_CENTERS
     )

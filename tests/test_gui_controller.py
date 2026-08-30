@@ -18,6 +18,17 @@ def _write_photo(path) -> None:
     Image.fromarray(img).save(path)  # RGB on disk; cv2 reads it back as BGR
 
 
+def _loaded_controller(tmp_path) -> PatternController:
+    _write_photo(tmp_path / "in.png")
+    controller = PatternController()
+    controller.load_photo(tmp_path / "in.png")
+    return controller
+
+
+def _unique_colors(image: Image.Image) -> set[tuple[int, ...]]:
+    return {tuple(rgb) for rgb in np.asarray(image).reshape(-1, 3)}
+
+
 def test_controller_starts_without_a_photo():
     controller = PatternController()
 
@@ -33,25 +44,33 @@ def test_load_photo_rejects_an_unreadable_file(tmp_path):
         controller.load_photo(tmp_path / "missing.png")
 
 
-def test_render_preview_never_exceeds_the_export_dpi(tmp_path):
-    _write_photo(tmp_path / "in.png")
-    controller = PatternController()
-    controller.load_photo(tmp_path / "in.png")
+def test_preview_is_never_larger_than_the_export(tmp_path):
+    controller = _loaded_controller(tmp_path)
+    params = PatternParams(colors=4, dpi=30, analysis_dpi=40)
 
-    params = PatternParams(colors=4, dpi=30)  # below every PreviewQuality dpi
     preview = controller.render_preview(params, PreviewQuality.FAITHFUL)
-    full = controller.render(params, dpi=params.dpi)
+    export = controller.render(params, dpi=params.dpi)
 
     assert isinstance(preview, Pattern)
-    assert preview.preview.size == full.preview.size
+    assert preview.preview.size == export.preview.size
 
 
-def test_save_writes_the_four_pngs_at_the_full_dpi(tmp_path):
-    _write_photo(tmp_path / "in.png")
-    controller = PatternController()
-    controller.load_photo(tmp_path / "in.png")
+def test_preview_quality_changes_size_but_not_the_colors(tmp_path):
+    controller = _loaded_controller(tmp_path)
+    params = PatternParams(colors=6, dpi=PreviewQuality.MEDIUM.dpi, analysis_dpi=30)
 
-    written = controller.save(PatternParams(colors=4, dpi=20), tmp_path / "art")
+    fast = controller.render_preview(params, PreviewQuality.FAST)
+    medium = controller.render_preview(params, PreviewQuality.MEDIUM)
+
+    assert fast.preview.size != medium.preview.size
+    assert fast.colors == medium.colors
+    assert _unique_colors(fast.preview) == _unique_colors(medium.preview)
+
+
+def test_save_writes_the_four_pngs(tmp_path):
+    controller = _loaded_controller(tmp_path)
+
+    written = controller.save(PatternParams(colors=4, dpi=20, analysis_dpi=20), tmp_path / "art")
 
     assert [p.name for p in written] == [
         "art_colors.png",

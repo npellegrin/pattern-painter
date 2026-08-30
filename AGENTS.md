@@ -13,7 +13,7 @@ the command line (`pattern-painter`) or in a small Tkinter window
 | [`paints.py`](src/pattern_painter/paints.py) | Reference tube-paint palette; names a color, converts RGB→CMYK |
 | [`quantize.py`](src/pattern_painter/quantize.py) | Photo → `QuantizedImage` (label map + BGR palette) |
 | [`render.py`](src/pattern_painter/render.py) | `QuantizedImage` → the four output images (preview, outline, faded outline, color table) |
-| [`pipeline.py`](src/pattern_painter/pipeline.py) | `photo_to_pattern()`: crop → quantize → render, returns a `Pattern` |
+| [`pipeline.py`](src/pattern_painter/pipeline.py) | `photo_to_pattern()`: crop → quantize at `analysis_dpi` → rescale the label map to `dpi` → render, returns a `Pattern` |
 | [`output.py`](src/pattern_painter/output.py) | `save_pattern()`: a `Pattern` → the four `<base>_<suffix>.png` files |
 | [`cli.py`](src/pattern_painter/cli.py) | Argument parsing and file I/O only |
 | [`gui_controller.py`](src/pattern_painter/gui_controller.py) | GUI-agnostic state: hold a photo, render previews at a reduced DPI, save. No Tk import — this is the tested part of the GUI |
@@ -62,12 +62,17 @@ that way:
 - The GUI is a thin shell over the same pipeline. Keep image logic in
   `gui_controller.py` (no Tk) and leave `gui.py` to widgets, threading and the
   event loop. Never reach into the pipeline from `gui.py` directly.
+- **The pattern must not depend on the output `dpi`.** Colors and regions are
+  decided at `analysis_dpi`; `dpi` only rescales the finished label map. This is
+  what lets the GUI preview a low-res render that still matches the export.
+  `cv2.kmeans` is seeded (`cv2.setRNGSeed`) so runs are reproducible — keep it so.
 
 ## Testing
 
 - Tests live in [`tests/`](tests/) and must not need the network or real photo
   files — synthesize small `numpy` arrays (see `tests/test_pipeline.py`).
-- Use a low `--dpi` / small images to keep tests fast.
+- Use small images and a low `--dpi` **and** `--analysis-dpi` to keep tests
+  fast — `analysis_dpi` drives the expensive k-means, `dpi` only the raster size.
 - Test behaviour through the public surface (`quantize`, `photo_to_pattern`,
   `rgb_to_cmyk`, `describe`) rather than private helpers.
 - Add or update a test with any behaviour change; run `uv run pytest` before

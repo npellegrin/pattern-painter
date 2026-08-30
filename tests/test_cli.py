@@ -14,7 +14,9 @@ def test_main_honours_the_output_basename(tmp_path):
     photo = tmp_path / "in.png"
     Image.fromarray(np.full((40, 40, 3), 128, np.uint8)).save(photo)
 
-    main([str(photo), "-o", str(tmp_path / "art"), "-n", "3", "--dpi", "20"])
+    main(
+        [str(photo), "-o", str(tmp_path / "art"), "-n", "3", "--dpi", "20", "--analysis-dpi", "20"]
+    )
 
     written = sorted(p.name for p in tmp_path.iterdir() if p.name.startswith("art_"))
     assert written == [

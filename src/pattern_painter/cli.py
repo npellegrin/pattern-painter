@@ -7,7 +7,7 @@ from pathlib import Path
 import cv2
 
 from pattern_painter.output import save_pattern
-from pattern_painter.pipeline import DEFAULT_DPI, photo_to_pattern
+from pattern_painter.pipeline import ANALYSIS_DPI, DEFAULT_DPI, photo_to_pattern
 from pattern_painter.quantize import DEFAULT_COLORS, MERGE_DELTA_E
 
 
@@ -24,6 +24,7 @@ def main(argv: Sequence[str] | None = None) -> None:
         dpi=args.dpi,
         merge_delta_e=args.merge_delta_e,
         min_region_ratio=args.min_region_ratio,
+        analysis_dpi=args.analysis_dpi,
     )
     print(f"{pattern.colors} colors in the final pattern.")
 
@@ -56,6 +57,12 @@ def _parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         type=int,
         default=DEFAULT_DPI,
         help="print resolution for the 40x50 cm canvas (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--analysis-dpi",
+        type=int,
+        default=ANALYSIS_DPI,
+        help="resolution the colors and regions are computed at (default: %(default)s)",
     )
     parser.add_argument(
         "--merge-delta-e",

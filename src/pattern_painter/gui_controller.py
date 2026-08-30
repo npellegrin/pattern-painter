@@ -13,12 +13,17 @@ import cv2
 import numpy as np
 
 from pattern_painter.output import save_pattern
-from pattern_painter.pipeline import DEFAULT_DPI, Pattern, photo_to_pattern
+from pattern_painter.pipeline import ANALYSIS_DPI, DEFAULT_DPI, Pattern, photo_to_pattern
 from pattern_painter.quantize import DEFAULT_COLORS, MERGE_DELTA_E
 
 
 class PreviewQuality(Enum):
-    """DPI the live preview renders at. The export always uses ``PatternParams.dpi``."""
+    """Raster resolution for the on-screen preview.
+
+    Colors and regions come from the DPI-independent analysis, so every setting
+    shows the same pattern -- only the on-screen sharpness and the redraw time
+    change. The saved files always use ``PatternParams.dpi``.
+    """
 
     FAST = (60, "Rapide")
     MEDIUM = (100, "Moyen")
@@ -37,6 +42,7 @@ class PatternParams:
     dpi: int = DEFAULT_DPI
     merge_delta_e: float = MERGE_DELTA_E
     min_region_ratio: float = 0.0
+    analysis_dpi: int = ANALYSIS_DPI
 
 
 class NoPhotoLoadedError(RuntimeError):
@@ -67,10 +73,11 @@ class PatternController:
             dpi=dpi,
             merge_delta_e=params.merge_delta_e,
             min_region_ratio=params.min_region_ratio,
+            analysis_dpi=params.analysis_dpi,
         )
 
     def render_preview(self, params: PatternParams, quality: PreviewQuality) -> Pattern:
-        """A quick pattern for on-screen review, never sharper than the export would be."""
+        """The pattern rasterised for the screen, never larger than the export itself."""
         return self.render(params, dpi=min(quality.dpi, params.dpi))
 
     def save(self, params: PatternParams, output_base: Path) -> list[Path]:
