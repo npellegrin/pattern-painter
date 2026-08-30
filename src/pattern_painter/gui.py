@@ -93,8 +93,8 @@ class PatternPainterApp:
 
         self._colors = self._add_spinbox(panel, "Couleurs (avant fusion)", 2, 40, 1)
         self._dpi = self._add_spinbox(panel, "DPI d'export", 50, 300, 10)
-        self._merge = self._add_scale(panel, "Fusion ΔE (CIELAB)", 0.0, 20.0)
-        self._min_region = self._add_scale(panel, "Taille mini de région", 0.0, 0.05)
+        self._merge = self._add_scale(panel, "Fusion ΔE (CIELAB)", 0.0, 20.0, "{:.1f}")
+        self._min_region = self._add_scale(panel, "Taille mini de région", 0.0, 0.05, "{:.4f}")
 
         ttk.Label(panel, text="Qualité d'aperçu").pack(anchor="w", pady=(12, 0))
         self._quality = tk.StringVar(value=PreviewQuality.FAST.label)
@@ -126,16 +126,21 @@ class PatternPainterApp:
         spin.bind("<KeyRelease>", lambda _: self._on_change())
         return var
 
-    def _add_scale(self, panel: ttk.Frame, text: str, low: float, high: float) -> tk.DoubleVar:
-        header = ttk.Label(panel, text=text)
+    def _add_scale(
+        self, panel: ttk.Frame, text: str, low: float, high: float, fmt: str
+    ) -> tk.DoubleVar:
+        header = ttk.Label(panel)
         header.pack(anchor="w", pady=(8, 0))
         var = tk.DoubleVar()
 
-        def on_slide(_: str) -> None:
-            header.config(text=f"{text} : {var.get():.3f}")
-            self._on_change()
+        def show_value(*_: object) -> None:
+            header.config(text=f"{text} : {fmt.format(var.get())}")
 
-        ttk.Scale(panel, from_=low, to=high, variable=var, command=on_slide).pack(fill="x")
+        show_value()
+        var.trace_add("write", show_value)  # follow programmatic changes, not just drags
+        ttk.Scale(
+            panel, from_=low, to=high, variable=var, command=lambda _: self._on_change()
+        ).pack(fill="x")
         return var
 
     def _sync_widgets_from_params(self) -> None:
