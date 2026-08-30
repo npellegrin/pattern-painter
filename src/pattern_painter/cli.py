@@ -1,4 +1,4 @@
-"""Command-line interface: read an image file, write the two output PNGs."""
+"""Command-line interface: read an image file, write the output PNGs."""
 
 import argparse
 from collections.abc import Sequence
@@ -27,9 +27,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     print(f"{pattern.colors} colors in the final pattern.")
 
     images = {
-        "preview": pattern.preview,
-        "pattern": pattern.outline,
         "colors": pattern.color_table,
+        "pattern": pattern.outline,
+        "preview": pattern.preview,
+        "pattern_fade": pattern.faded_outline,
     }
     for suffix, image in images.items():
         path = args.output.with_name(f"{args.output.name}_{suffix}.png")

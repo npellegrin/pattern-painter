@@ -16,13 +16,14 @@ def _synthetic_photo(height: int = 300, width: int = 300) -> np.ndarray:
     return img
 
 
-def test_photo_to_pattern_produces_three_images():
+def test_photo_to_pattern_produces_the_four_images():
     pattern = photo_to_pattern(_synthetic_photo(), colors=4, dpi=20)
 
     assert isinstance(pattern, Pattern)
     assert pattern.colors >= 1
-    # preview and outline are the same raster, at the canvas aspect ratio
+    # preview, outline and faded outline are the same raster, at the canvas aspect ratio
     assert pattern.outline.size == pattern.preview.size
+    assert pattern.faded_outline.size == pattern.preview.size
     assert pattern.preview.width / pattern.preview.height == pytest.approx(
         CANVAS_WIDTH_CM / CANVAS_HEIGHT_CM, rel=0.02
     )
@@ -30,7 +31,7 @@ def test_photo_to_pattern_produces_three_images():
     assert min(pattern.color_table.size) > 0
 
 
-def test_main_writes_the_three_pngs(tmp_path):
+def test_main_writes_the_four_pngs(tmp_path):
     photo = tmp_path / "photo.png"
     Image.fromarray(_synthetic_photo()[:, :, ::-1]).save(photo)  # store as RGB
 
@@ -38,4 +39,5 @@ def test_main_writes_the_three_pngs(tmp_path):
 
     assert (tmp_path / "out_preview.png").is_file()
     assert (tmp_path / "out_pattern.png").is_file()
+    assert (tmp_path / "out_pattern_fade.png").is_file()
     assert (tmp_path / "out_colors.png").is_file()

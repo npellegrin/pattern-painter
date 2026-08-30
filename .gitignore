@@ -41,8 +41,8 @@ coverage.xml
 .DS_Store
 
 # Project outputs (generated pattern / preview images)
-/output_pattern.png
-/output_preview.png
+photo.png
+*_pattern_fade.png
 *_pattern.png
 *_preview.png
 *_colors.png

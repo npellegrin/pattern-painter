@@ -2,14 +2,15 @@
 
 Turn a photo into a printable **paint-by-numbers** pattern.
 
-Given an input photo, `pattern-painter` produces three images. The preview and
-pattern are sized for a 40 × 50 cm canvas:
+Given an input photo, `pattern-painter` produces four images. The preview and
+patterns are sized for a 40 × 50 cm canvas:
 
 | File | Contents |
 | --- | --- |
-| `<name>_preview.png` | Flat-color preview to use as a painting reference |
-| `<name>_pattern.png` | Numbered regions with thin outlines |
 | `<name>_colors.png` | Color table: swatch, number, RGB, CMYK and nearest paint name |
+| `<name>_pattern.png` | Numbered regions with thin outlines on white |
+| `<name>_preview.png` | Flat-color preview to use as a painting reference |
+| `<name>_pattern_fade.png` | Same pattern over a faint wash of the target colors, as a painting aid |
 
 ## How it works
 
@@ -21,8 +22,9 @@ pattern are sized for a 40 × 50 cm canvas:
 3. **Region cleanup** *(optional)* – `--min-region-ratio` absorbs tiny specks
    into their surrounding zone.
 4. **Render** – the flat-color preview, the outline drawing (1px borders plus a
-   number centered in every region large enough to hold one), and the color
-   table mapping each number to RGB / CMYK / a common acrylic-or-oil paint name.
+   number centered in every region large enough to hold one), a faded variant of
+   that outline over a 15 % wash of the target colors, and the color table
+   mapping each number to RGB / CMYK / a common acrylic-or-oil paint name.
 
 ## Install
 
@@ -42,8 +44,8 @@ uv run pattern-painter photo.jpg -o my_painting
 uv run python -m pattern_painter photo.jpg -o my_painting
 ```
 
-This writes `my_painting_preview.png`, `my_painting_pattern.png` and
-`my_painting_colors.png`.
+This writes `my_painting_colors.png`, `my_painting_pattern.png`,
+`my_painting_preview.png` and `my_painting_pattern_fade.png`.
 
 ### Options
 

@@ -11,7 +11,7 @@ paint-by-numbers pattern. The code is split by responsibility:
 | --- | --- |
 | [`paints.py`](src/pattern_painter/paints.py) | Reference tube-paint palette; names a color, converts RGB→CMYK |
 | [`quantize.py`](src/pattern_painter/quantize.py) | Photo → `QuantizedImage` (label map + BGR palette) |
-| [`render.py`](src/pattern_painter/render.py) | `QuantizedImage` → the three output images (preview, outline, color table) |
+| [`render.py`](src/pattern_painter/render.py) | `QuantizedImage` → the four output images (preview, outline, faded outline, color table) |
 | [`pipeline.py`](src/pattern_painter/pipeline.py) | `photo_to_pattern()`: crop → quantize → render, returns a `Pattern` |
 | [`cli.py`](src/pattern_painter/cli.py) | Argument parsing and file I/O only |
 

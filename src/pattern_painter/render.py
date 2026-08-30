@@ -15,6 +15,7 @@ _SWATCH_PX = 70
 _TABLE_MAX_COLUMNS = 4
 _CELL_PADDING = 16
 _LINE_HEIGHT = 27
+_FADE_TINT = 0.15  # fraction of the real color kept in the faded painting aid
 
 
 def render_preview(quant: QuantizedImage) -> Image.Image:
@@ -26,12 +27,25 @@ def render_preview(quant: QuantizedImage) -> Image.Image:
 def render_outline(quant: QuantizedImage) -> Image.Image:
     """White canvas with 1px region borders and a paint number in each region."""
     height, width = quant.labels.shape
-    canvas = np.full((height, width, 3), 255, np.uint8)
+    return _draw_outline(quant, np.full((height, width, 3), 255, np.uint8))
+
+
+def render_faded_outline(quant: QuantizedImage, *, tint: float = _FADE_TINT) -> Image.Image:
+    """The same outline over a washed-out version of the finished colors, as a painting hint."""
+    rgb = cv2.cvtColor(quant.palette[quant.labels], cv2.COLOR_BGR2RGB).astype(np.float32)
+    faded = rgb * tint + 255 * (1 - tint)
+    return _draw_outline(quant, faded.astype(np.uint8))
+
+
+def _draw_outline(quant: QuantizedImage, canvas: np.ndarray) -> Image.Image:
+    """Overlay 1px region borders and a centered paint number onto `canvas`."""
+    height, width = quant.labels.shape
 
     # A pixel sits on a border when its right or bottom neighbour is another region.
     border = np.zeros((height, width), bool)
     border[:-1, :] |= quant.labels[:-1, :] != quant.labels[1:, :]
     border[:, :-1] |= quant.labels[:, :-1] != quant.labels[:, 1:]
+    canvas = canvas.copy()
     canvas[border] = 0
 
     image = Image.fromarray(canvas)

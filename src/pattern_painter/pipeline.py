@@ -7,7 +7,12 @@ import numpy as np
 from PIL import Image
 
 from pattern_painter.quantize import DEFAULT_COLORS, MERGE_DELTA_E, quantize
-from pattern_painter.render import render_color_table, render_outline, render_preview
+from pattern_painter.render import (
+    render_color_table,
+    render_faded_outline,
+    render_outline,
+    render_preview,
+)
 
 CANVAS_WIDTH_CM = 40.0
 CANVAS_HEIGHT_CM = 50.0
@@ -19,6 +24,7 @@ _CM_PER_INCH = 2.54
 class Pattern:
     preview: Image.Image  # flat-color painting reference
     outline: Image.Image  # numbered regions to paint (same size as the preview)
+    faded_outline: Image.Image  # outline over a faint wash of the target colors
     color_table: Image.Image  # legend: number -> swatch, paint name, RGB, CMYK
     colors: int  # how many paints the pattern ended up using
 
@@ -41,6 +47,7 @@ def photo_to_pattern(
     return Pattern(
         preview=render_preview(quant),
         outline=render_outline(quant),
+        faded_outline=render_faded_outline(quant),
         color_table=render_color_table(quant),
         colors=len(quant.palette),
     )
