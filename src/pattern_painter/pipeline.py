@@ -7,12 +7,7 @@ import numpy as np
 from PIL import Image
 
 from pattern_painter.quantize import DEFAULT_COLORS, MERGE_DELTA_E, quantize
-from pattern_painter.render import (
-    render_color_table,
-    render_faded_outline,
-    render_outline,
-    render_preview,
-)
+from pattern_painter.render import render_color_table, render_outlines, render_preview
 
 CANVAS_WIDTH_CM = 40.0
 CANVAS_HEIGHT_CM = 50.0
@@ -44,10 +39,11 @@ def photo_to_pattern(
         merge_delta_e=merge_delta_e,
         min_region_ratio=min_region_ratio,
     )
+    outline, faded_outline = render_outlines(quant)
     return Pattern(
         preview=render_preview(quant),
-        outline=render_outline(quant),
-        faded_outline=render_faded_outline(quant),
+        outline=outline,
+        faded_outline=faded_outline,
         color_table=render_color_table(quant),
         colors=len(quant.palette),
     )

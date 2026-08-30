@@ -31,3 +31,18 @@ def test_small_regions_are_absorbed():
     img[0:2, 0:2] = (240, 240, 240)  # a 4-pixel speck
     result = quantize(img, colors=2, min_region_ratio=0.05)
     assert len(result.palette) == 1
+
+
+def test_specks_are_absorbed_regardless_of_position():
+    img = np.full((80, 80, 3), (30, 30, 30), dtype=np.uint8)
+    for cy, cx in [(5, 5), (5, 74), (74, 5), (40, 40)]:  # corners and centre
+        img[cy : cy + 2, cx : cx + 2] = (240, 240, 240)
+    result = quantize(img, colors=2, min_region_ratio=0.05)
+    assert len(result.palette) == 1  # every speck folded into the background
+
+
+def test_large_regions_survive_the_absorb_pass():
+    img = np.full((80, 80, 3), (30, 30, 30), dtype=np.uint8)
+    img[:, 40:] = (240, 240, 240)  # half the image -- well above the threshold
+    result = quantize(img, colors=2, min_region_ratio=0.05)
+    assert len(result.palette) == 2

@@ -1,6 +1,7 @@
-"""Draws the three output images: preview, outline to paint, and color table."""
+"""Draws the four output images: preview, outline, faded outline, and color table."""
 
 from collections.abc import Iterator
+from typing import NamedTuple
 
 import cv2
 import numpy as np
@@ -26,35 +27,64 @@ def render_preview(quant: QuantizedImage) -> Image.Image:
 
 def render_outline(quant: QuantizedImage) -> Image.Image:
     """White canvas with 1px region borders and a paint number in each region."""
-    height, width = quant.labels.shape
-    return _draw_outline(quant, np.full((height, width, 3), 255, np.uint8))
+    return _paint_outline(_outline_marks(quant), _white_canvas(quant.labels.shape))
 
 
 def render_faded_outline(quant: QuantizedImage, *, tint: float = _FADE_TINT) -> Image.Image:
     """The same outline over a washed-out version of the finished colors, as a painting hint."""
-    rgb = cv2.cvtColor(quant.palette[quant.labels], cv2.COLOR_BGR2RGB).astype(np.float32)
-    faded = rgb * tint + 255 * (1 - tint)
-    return _draw_outline(quant, faded.astype(np.uint8))
+    return _paint_outline(_outline_marks(quant), _color_wash(quant, tint))
 
 
-def _draw_outline(quant: QuantizedImage, canvas: np.ndarray) -> Image.Image:
-    """Overlay 1px region borders and a centered paint number onto `canvas`."""
+def render_outlines(
+    quant: QuantizedImage, *, tint: float = _FADE_TINT
+) -> tuple[Image.Image, Image.Image]:
+    """Both outline sheets, sharing the one region-detection pass they have in common."""
+    marks = _outline_marks(quant)
+    return (
+        _paint_outline(marks, _white_canvas(quant.labels.shape)),
+        _paint_outline(marks, _color_wash(quant, tint)),
+    )
+
+
+class _OutlineMarks(NamedTuple):
+    border: np.ndarray  # (H, W) bool, True on region boundaries
+    font: Font
+    numbers: list[tuple[int, tuple[int, int]]]  # (paint number, centroid)
+
+
+def _outline_marks(quant: QuantizedImage) -> _OutlineMarks:
+    """The borders and numbers that both outline sheets share, found once."""
     height, width = quant.labels.shape
 
     # A pixel sits on a border when its right or bottom neighbour is another region.
     border = np.zeros((height, width), bool)
     border[:-1, :] |= quant.labels[:-1, :] != quant.labels[1:, :]
     border[:, :-1] |= quant.labels[:, :-1] != quant.labels[:, 1:]
-    canvas = canvas.copy()
-    canvas[border] = 0
 
-    image = Image.fromarray(canvas)
-    draw = ImageDraw.Draw(image)
     font_px = max(12, height // 80)
     font = _load_font(font_px, bold=True)
-    for number, (x, y) in _region_numbers(quant.labels, min_area=(2 * font_px) ** 2):
-        draw.text((x, y), str(number), fill="black", font=font, anchor="mm")
+    numbers = list(_region_numbers(quant.labels, min_area=(2 * font_px) ** 2))
+    return _OutlineMarks(border, font, numbers)
+
+
+def _paint_outline(marks: _OutlineMarks, canvas: np.ndarray) -> Image.Image:
+    canvas = canvas.copy()
+    canvas[marks.border] = 0
+    image = Image.fromarray(canvas)
+    draw = ImageDraw.Draw(image)
+    for number, (x, y) in marks.numbers:
+        draw.text((x, y), str(number), fill="black", font=marks.font, anchor="mm")
     return image
+
+
+def _white_canvas(shape: tuple[int, int]) -> np.ndarray:
+    return np.full((*shape, 3), 255, np.uint8)
+
+
+def _color_wash(quant: QuantizedImage, tint: float) -> np.ndarray:
+    """The finished colors, mixed toward white so they only hint at the target."""
+    rgb = cv2.cvtColor(quant.palette[quant.labels], cv2.COLOR_BGR2RGB).astype(np.float32)
+    return (rgb * tint + 255 * (1 - tint)).astype(np.uint8)
 
 
 def render_color_table(quant: QuantizedImage) -> Image.Image:
