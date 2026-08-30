@@ -24,7 +24,8 @@ the command line (`pattern-painter`) or in a small Tkinter window
 - **Package manager:** [uv](https://docs.astral.sh/uv/). Never call `pip`
   directly and do not hand-edit `uv.lock` — use `uv add` / `uv remove` / `uv lock`.
 - **Python:** 3.13+ (pinned in `.python-version`).
-- **Layout:** `src/` layout, build backend `uv_build`.
+- **Layout:** `src/` layout, build backend `uv_build`. `scripts/` holds
+  developer tooling — linted and type-checked, but not packaged or run in CI.
 - Bootstrap with `uv sync` (installs the `dev` dependency group too).
 
 ## Common commands
@@ -34,6 +35,7 @@ the command line (`pattern-painter`) or in a small Tkinter window
 | Install everything | `uv sync` |
 | Run the CLI | `uv run pattern-painter <photo> -o <base>` |
 | Run the GUI | `uv run pattern-painter-gui` |
+| Refresh the README demo | `uv run python scripts/generate_demo.py` (see [`scripts/README.md`](scripts/README.md)) |
 | Run tests | `uv run pytest` |
 | Lint | `uv run ruff check .` |
 | Format | `uv run ruff format .` |

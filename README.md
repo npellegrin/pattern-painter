@@ -2,6 +2,8 @@
 
 Turn a photo into a printable **paint-by-numbers** pattern.
 
+![The pattern-painter window: a flat-color preview and the numbered pattern it produces](docs/demo.gif)
+
 Given an input photo, `pattern-painter` produces four images. The preview and
 patterns are sized for a 40 × 50 cm canvas:
 
@@ -39,16 +41,7 @@ uv sync
 
 ## Usage
 
-```bash
-# via the installed console script
-uv run pattern-painter photo.jpg -o my_painting
-
-# or as a module
-uv run python -m pattern_painter photo.jpg -o my_painting
-```
-
-This writes `my_painting_colors.png`, `my_painting_pattern.png`,
-`my_painting_preview.png` and `my_painting_pattern_fade.png`.
+After `uv sync`, run either front-end with `uv run`.
 
 ### GUI
 
@@ -62,7 +55,20 @@ before saving all four images. The pattern itself does not depend on the DPI,
 so the **preview quality** selector only trades on-screen sharpness for a
 faster redraw.
 
-### Options
+### CLI
+
+```bash
+# installed console script
+uv run pattern-painter photo.jpg -o my_painting
+
+# equivalently, as a module
+uv run python -m pattern_painter photo.jpg -o my_painting
+```
+
+This writes `my_painting_colors.png`, `my_painting_pattern.png`,
+`my_painting_preview.png` and `my_painting_pattern_fade.png`.
+
+### CLI options
 
 | Flag | Default | Description |
 | --- | --- | --- |
